@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Garten of Banban: The Forgotten Wing</title>
+<style>
+:root{color-scheme:dark;--lime:#b8e34a;--ink:#080d12}*{box-sizing:border-box}body{margin:0;background:var(--ink);color:#f4f6ed;font-family:Arial,Helvetica,sans-serif;overflow:hidden}#game{position:fixed;inset:0}canvas{display:block}#overlay{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at center,#18242b99,#05090eee);z-index:5}.panel{text-align:center;width:min(92vw,650px);padding:38px 28px;background:#0a1119eF;border:1px solid #a6c94b66;box-shadow:0 20px 90px #000;border-radius:12px}.eyebrow{letter-spacing:.35em;color:var(--lime);font-size:12px;font-weight:bold}.panel h1{font-size:clamp(30px,6vw,56px);line-height:1.02;margin:16px 0 8px;text-transform:uppercase}.panel h1 span{color:var(--lime)}.subtitle{color:#b7c2c5;line-height:1.6}.btn{margin:22px 7px 0;padding:14px 28px;background:var(--lime);color:#10160a;border:0;border-radius:5px;font-weight:900;letter-spacing:.1em;cursor:pointer}.btn.secondary{background:#26343d;color:#fff;border:1px solid #50616a}#hud{position:fixed;inset:0;pointer-events:none;display:none;padding:22px;z-index:3;text-shadow:0 2px 5px #000}#objective{font-weight:bold;color:var(--lime);letter-spacing:.08em}#hint{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);background:#05090acc;padding:12px 18px;border:1px solid #ffffff30;border-radius:5px;color:#e4e9df;text-align:center;max-width:90vw}.crosshair{position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 5px #000}#note{position:fixed;left:50%;top:18%;transform:translateX(-50%);padding:14px 22px;background:#071018ed;border:1px solid #b8e34a;max-width:85vw;text-align:center;display:none;z-index:4}.small{font-size:12px;color:#91a0a5;margin-top:20px}
+</style>
+</head>
+<body><div id="game"></div>
+<div id="overlay"><div class="panel"><div class="eyebrow">A FAN-MADE UNOFFICIAL PROJECT</div><h1>THE <span>FORGOTTEN</span><br>WING</h1><p class="subtitle">The facility sealed this place for a reason.<br>Somebody never left.</p><button class="btn" id="start">ENTER THE WING</button><button class="btn secondary" id="how">HOW TO PLAY</button><div class="small">An unofficial Garten of Banban fan game · Work in progress</div></div></div>
+<div id="hud"><div id="objective">OBJECTIVE: Find a way into the wing</div><div class="crosshair"></div><div id="hint">WASD to move · Mouse to look · E to interact</div></div><div id="note"></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const host=document.querySelector('#game'),overlay=document.querySelector('#overlay'),hud=document.querySelector('#hud'),hint=document.querySelector('#hint'),note=document.querySelector('#note');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x111c22);scene.fog=new THREE.Fog(0x111c22,12,48);
+const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,100);camera.position.set(0,1.7,8);
+const renderer=new THREE.WebGLRenderer({antialias:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;host.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xb9d7df,0x1b2020,1.5));const light=new THREE.PointLight(0xb8e34a,2,25);light.position.set(0,4,0);scene.add(light);
+const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.9});
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(14,70),mat(0x394347));floor.rotation.x=-Math.PI/2;floor.position.z=-22;scene.add(floor);
+function wall(x,y,z,w,h,d,c=0x586267){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);scene.add(m);return m}
+wall(-7,2,-22,.5,4,70);wall(7,2,-22,.5,4,70);wall(0,4,-22,14,.4,70);
+for(let z=8;z>-55;z-=8){const lamp=new THREE.Mesh(new THREE.BoxGeometry(2,.12,.5),mat(0xd8efb1));lamp.position.set(0,3.75,z);scene.add(lamp);const l=new THREE.PointLight(0xd8efb1,.8,11);l.position.set(0,3.3,z);scene.add(l);}
+// door and access panel
+const door=wall(0,1.7,-18,3.8,3.4,.35,0x27343a);const panel=wall(-2.5,1.4,-17.65,.45,.65,.12,0xb8e34a);
+for(let z=2;z>-50;z-=10){wall(-5.8,1.2,z,.7,2,.7,0x26363b);wall(5.8,1.2,z,.7,2,.7,0x26363b)}
+// distant, deliberately indistinct silhouette: a hint of Nabnab, not the full reveal
+const shape=new THREE.Group();const body=new THREE.Mesh(new THREE.SphereGeometry(.72,10,8),mat(0x182e79));body.position.y=1.25;shape.add(body);
+for(let i=0;i<6;i++){const leg=new THREE.Mesh(new THREE.CylinderGeometry(.055,.08,1.6,5),mat(0x182e79));const a=i*Math.PI/3;leg.position.set(Math.cos(a)*.85,.65,Math.sin(a)*.45);leg.rotation.z=-Math.cos(a)*.8;leg.rotation.x=Math.sin(a)*.6;shape.add(leg)}
+shape.position.set(0,0,-42);scene.add(shape);
+let started=false,yaw=0,pitch=0,keys={},hasKey=false,doorOpen=false,canLook=false;const ray=new THREE.Raycaster();
+function say(t){note.textContent=t;note.style.display='block';clearTimeout(say.timer);say.timer=setTimeout(()=>note.style.display='none',3500)}
+document.querySelector('#how').onclick=()=>say('WASD: move · Mouse: look · E: interact · ESC: release mouse');
+document.querySelector('#start').onclick=()=>{started=true;overlay.style.display='none';hud.style.display='block';renderer.domElement.requestPointerLock?.();say('The entrance sealed behind you. Find an access card.');};
+document.addEventListener('pointerlockchange',()=>{canLook=document.pointerLockElement===renderer.domElement});
+document.addEventListener('mousemove',e=>{if(!canLook)return;yaw-=e.movementX*.002;pitch-=e.movementY*.002;pitch=Math.max(-1.35,Math.min(1.35,pitch));camera.rotation.set(pitch,yaw,0,'YXZ')});
+document.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE'&&started)interact()});document.addEventListener('keyup',e=>keys[e.code]=false);
+function interact(){const origin=camera.position.clone(),dir=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);ray.set(origin,dir);const hits=ray.intersectObjects([panel,door],false);if(!hits.length||hits[0].distance>3)return;if(hits[0].object===panel){if(!hasKey){say('ACCESS DENIED. A staff access card is required.');}else{doorOpen=true;door.position.y=-2;say('ACCESS GRANTED. The Forgotten Wing is open.');document.querySelector('#objective').textContent='OBJECTIVE: Enter the Forgotten Wing';}}else if(hits[0].object===door){say('The security door is locked. Find the access card.');}}
+const card=wall(3.8,.9,-8,.35,.08,.5,0xb8e34a);let cardTaken=false;
+function animate(){requestAnimationFrame(animate);if(started){const speed=.095,forward=new THREE.Vector3(0,0,-1).applyAxisAngle(new THREE.Vector3(0,1,0),yaw),right=new THREE.Vector3(1,0,0).applyAxisAngle(new THREE.Vector3(0,1,0),yaw);if(keys.KeyW||keys.ArrowUp)camera.position.addScaledVector(forward,speed);if(keys.KeyS||keys.ArrowDown)camera.position.addScaledVector(forward,-speed);if(keys.KeyA||keys.ArrowLeft)camera.position.addScaledVector(right,-speed);if(keys.KeyD||keys.ArrowRight)camera.position.addScaledVector(right,speed);camera.position.x=Math.max(-5.9,Math.min(5.9,camera.position.x));camera.position.z=Math.max(-53,Math.min(9,camera.position.z));if(!cardTaken&&camera.position.distanceTo(card.position)<1.5){cardTaken=true;scene.remove(card);hasKey=true;document.querySelector('#objective').textContent='OBJECTIVE: Use the access card on the security panel';say('STAFF ACCESS CARD acquired.');}if(!doorOpen&&camera.position.z<-20)hint.textContent='The security door is ahead. Look for an access card.';else hint.textContent='WASD to move · Mouse to look · E to interact';if(camera.position.z<-31&&Math.abs(camera.position.x)<3.5){say('Something is moving in the dark...');camera.position.z=-30.5;}}
+renderer.render(scene,camera)}
+animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script></body></html>
