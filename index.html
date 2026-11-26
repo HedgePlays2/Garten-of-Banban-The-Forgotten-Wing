@@ -54,11 +54,23 @@ stool(5,-7);stool(-5,-30);
 // Loose floor clutter, papers, cable coils and small warning beacons.
 for(const [x,z,r] of [[-2,-6,.2],[2,-17,.4],[-3,-27,.25],[3,-38,.3],[-1,-49,.35]]){const f=box('discarded folder',x,-.045,z,.48,.035,.34,paper);f.rotation.y=r;f.rotation.x=-.08}
 for(const [x,z] of [[-5.9,-15],[5.9,-35]]){cylinder(x,.18,z,.17,.17,.36,yellow);cylinder(x,.4,z,.09,.09,.12,rust)}
+// Entry security checkpoint: a full-width partition wall makes this a real doorway,
+ // with a clear opening through to the next corridor section.
+box('checkpoint left partition wall',-4.7,2,-19.38,4.6,4.35,.42,concrete);
+box('checkpoint right partition wall',4.7,2,-19.38,4.6,4.35,.42,concrete);
+box('checkpoint overhead lintel',0,4.13,-19.38,4.8,.44,.42,dark);
+for(const side of [-1,1]){
+  box('checkpoint wall inset',side*4.7,2.05,-19.15,4.25,2.85,.045,dark);
+  box('checkpoint wall warning stripe',side*4.7,.48,-19.12,4.25,.09,.055,yellow);
+  box('checkpoint reinforced upright',side*2.48,2,-19.12,.16,4.05,.18,trim);
+}
+box('checkpoint lintel face',0,4.13,-19.12,4.65,.22,.055,trim);
+sign('RESTRICTED AREA  /  WING C',0,3.55,-19.25,4.3,.55);
 // Entry security checkpoint and card reader.
 const doorGroup=new THREE.Group();doorGroup.position.set(0,0,-19);scene.add(doorGroup);
 box('security doorway frame',0,1.95,0,4.8,4,.38,trim,doorGroup);box('security door',0,1.85,.08,3.8,3.65,.25,mat(0x29383c),doorGroup);box('door centre stripe',0,1.85,-.06,.12,3.35,.025,yellow,doorGroup);
 for(const x of [-1.55,1.55]){box('door window',x,2.65,-.075,.58,.7,.035,glass,doorGroup);box('door kickplate',x,.42,-.08,.58,.55,.04,dark,doorGroup)}
-sign('RESTRICTED AREA  /  WING C',0,3.55,-.25,4.3,.55);
+
 const reader=box('keycard reader',-2.65,1.45,-18.72,.32,.55,.16,mat(0x253a3d));box('reader screen',-2.65,1.52,-18.815,.22,.22,.025,mat(0x9e3434));box('reader light',-2.65,1.23,-18.82,.12,.055,.025,yellow);
 sign('STAFF ACCESS',-2.65,2.05,-18.75,1.3,.32);
 // A staff card placed on a cluttered workstation; visible glowing edge.
