@@ -16,13 +16,13 @@
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const $=s=>document.querySelector(s),host=$('#game'),overlay=$('#overlay'),hud=$('#hud'),hint=$('#hint'),note=$('#note'),objective=$('#objective'),reticle=$('#reticleLabel');
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x111b20);scene.fog=new THREE.FogExp2(0x111b20,.027);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x17252a);scene.fog=new THREE.FogExp2(0x17252a,.021);
 const camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.1,120);camera.position.set(0,1.68,7.5);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;host.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xc4d9dc,0x202329,1.15));
+scene.add(new THREE.HemisphereLight(0xe7f5ff,0x35434b,1.55));
 const materials={};
 function mat(color,roughness=.86,metalness=0){return new THREE.MeshStandardMaterial({color,roughness,metalness})}
-const concrete=mat(0x536066),dark=mat(0x202d32),trim=mat(0x89918a),floorMat=mat(0x626b68),tileDark=mat(0x424e4e),yellow=mat(0xd4e77b),blue=mat(0x284e78),glass=new THREE.MeshStandardMaterial({color:0x6cabb1,roughness:.22,metalness:.1,transparent:true,opacity:.34}),rust=mat(0x6d5540),paper=mat(0xb4b39a),black=mat(0x101719);
+const concrete=mat(0x78969a),dark=mat(0x294b55),trim=mat(0xe5d9b5),floorMat=mat(0x929c98),tileDark=mat(0x788d8c),yellow=mat(0xffd34e),blue=mat(0x397fb4),glass=new THREE.MeshStandardMaterial({color:0x6cabb1,roughness:.22,metalness:.1,transparent:true,opacity:.34}),rust=mat(0x6d5540),paper=mat(0xb4b39a),black=mat(0x101719);
 function box(name,x,y,z,w,h,d,material,group=scene){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.name=name;m.position.set(x,y,z);group.add(m);return m}
 function cylinder(x,y,z,rt,rb,h,material,group=scene){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,8),material);m.position.set(x,y,z);group.add(m);return m}
 function labelTexture(text,bg='#17262b',fg='#d8e7c1',w=512,h=128){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,w,h);x.strokeStyle='#b8d36d';x.lineWidth=5;x.strokeRect(8,8,w-16,h-16);x.fillStyle=fg;x.font='bold 42px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(text,w/2,h/2);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return new THREE.MeshBasicMaterial({map:t})}
@@ -42,6 +42,38 @@ const lamps=[];for(let z=8;z>-57;z-=7){box('ceiling fixture',0,3.91,z,2.35,.12,.
 function poster(text,x,y,z,side=1){box('poster frame',x,y,z,.95,1.25,.09,dark);const p=box('poster',x,y,z-.052*side,.82,1.12,.025,labelTexture(text,'#e0dfc5','#27414a',256,320));p.rotation.y=side===1?Math.PI:0}
 poster('BE KIND!',-6.69,2.25,1,-1);poster('SAFETY\nFIRST',6.69,2.2,-10,1);poster('WING C\nSTAFF ONLY',-6.69,2.2,-25,-1);
 for(const z of [-13,-31,-45]){box('observation window frame',-6.73,2.15,z,.09,1.7,2.6,dark);box('observation glass',-6.67,2.15,z,.035,1.48,2.35,glass);for(let y=1.4;y<3;y+=.75)box('window mullion',-6.61,y,z,.05,.045,2.5,trim)}
+// Later-game Banban visual direction: bold color blocking, mascot murals,
+ // playful wayfinding and oversized architectural color features, aged by neglect.
+const coral=mat(0xe85d68),teal=mat(0x27a6a1),purple=mat(0x7964b7),orange=mat(0xf29a45),mint=mat(0x9bd7b4),cream=mat(0xf1e7c9);
+for(let z=6;z>-55;z-=12){
+  box('coral wall color band',-6.735,2.12,z,.045,.24,5.7,coral);
+  box('teal wall color band',6.735,2.12,z,.045,.24,5.7,teal);
+  box('playful ceiling crossbeam',0,3.94,z,13.5,.16,.34,(Math.round(Math.abs(z))%24===6)?purple:orange);
+  box('floor direction stripe',0,-.315,z-2,12,.018,.12,yellow);
+}
+function wallMascot(side,z,color,label){
+  const face=side===-1?Math.PI/2:-Math.PI/2,x=side*6.735;
+  const g=new THREE.Group();g.position.set(x,2.25,z);g.rotation.y=face;scene.add(g);
+  const shape=(px,py,sx,sy,material)=>{const m=new THREE.Mesh(new THREE.CircleGeometry(1,28),material);m.position.set(px,py,.015);m.scale.set(sx,sy,1);g.add(m);return m};
+  shape(0,0,.82,1.02,color);shape(-.48,.82,.29,.38,color);shape(.48,.82,.29,.38,color);
+  shape(-.25,.2,.105,.14,cream);shape(.25,.2,.105,.14,cream);
+  shape(-.25,.2,.045,.075,black);shape(.25,.2,.045,.075,black);
+  const smile=new THREE.Mesh(new THREE.TorusGeometry(.24,.035,6,20,Math.PI),cream);smile.position.set(0,-.22,.03);smile.rotation.z=Math.PI;g.add(smile);
+  const plaque=box('mascot name plaque',0,-1.22,.02,2.15,.38,.08,cream,g);
+  const tex=labelTexture(label,'#fff0cf','#263c43',512,128);plaque.material=tex;
+  box('mural color splash',0,0,-.025,2.15,2.65,.035,mat(0x3c5960),g).material.transparent=true;
+}
+wallMascot(-1,-7,coral,'BANBAN FRIENDS');
+wallMascot(1,-23,teal,'PLAY NICE!');
+wallMascot(-1,-39,purple,'WING C MASCOTS');
+// Bright, oversized wayfinding signs and chunky colored door surrounds.
+sign('WELCOME BACK!',0,3.35,4.2,4.1,.72);
+sign('PLAY • LEARN • EXPLORE',0,3.38,-11.2,4.5,.58);
+for(const [x,z,color] of [[-6.72,-17,orange],[6.72,-35,purple],[-6.72,-49,teal]]){
+  box('colorful wall feature panel',x,2.55,z,.07,1.65,2.25,color);
+  box('wall feature inset',x+(x<0?.05:-.05),2.55,z,.045,1.28,1.85,cream);
+  for(let i=0;i<3;i++)cylinder(x+(x<0?.085:-.085),2.9-i*.34,z,.09,.09,.025,[coral,teal,purple][i]);
+}
 // Furniture clusters: cabinets, desks, stools, scattered folders.
 function cabinet(x,z){box('filing cabinet',x,.92,z,.9,1.8,.72,mat(0x56636a));for(let y=.38;y<1.7;y+=.43){box('drawer',x,y,z-.37,.78,.34,.045,trim);box('drawer handle',x,y,z-.405,.22,.035,.025,dark)}}
 cabinet(-5,-4);cabinet(5,-28);cabinet(-5,-39);
